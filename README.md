@@ -1199,8 +1199,13 @@ All worlds share the storage for each component type. Reacquire a returned `ref`
 
 Get component:
 ``` c#
+// Get the component.
 ref WorldComponent component = ref _world.Get<WorldComponent>();
+
+// Or get it for read-only access.
+ref readonly WorldComponent readOnlyComponent = ref _world.Read<WorldComponent>();
 ```
+
 Struct component implementation:
 ``` c#
 public struct WorldComponent

@@ -1167,7 +1167,11 @@ var _someDataB = _pipeline.Configs.Get<SomeDataB>();
 ``` c#
 // 获取组件。
 ref WorldComponent component = ref _world.Get<WorldComponent>();
+
+// 或者获取只读引用。
+ref readonly WorldComponent readOnlyComponent = ref _world.Read<WorldComponent>();
 ```
+
 结构体世界组件实现:
 ``` c#
 public struct WorldComponent

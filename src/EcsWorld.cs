@@ -532,6 +532,11 @@ namespace DCFApixels.DragonECS
             return ref WorldComponentPool<T>.GetForWorld(ID);
         }
 
+        /// <summary>Returns a read-only reference to the world component, initializing it if necessary.</summary>
+        /// <inheritdoc cref="Get{T}()" path="/member/remarks"/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public ref readonly T Read<T>() => ref Get<T>();
+
         /// <summary>
         /// Checks whether world-scoped component <typeparamref name="T"/> exists.
         /// </summary>
@@ -559,6 +564,11 @@ namespace DCFApixels.DragonECS
             return ref WorldComponentPool<T>.GetForWorldUnchecked(ID);
         }
 
+        /// <summary>Returns a read-only reference to an existing world component without runtime checks.</summary>
+        /// <inheritdoc cref="GetUnchecked{T}()" path="/member/remarks"/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public ref readonly T ReadUnchecked<T>() => ref GetUnchecked<T>();
+
         /// <summary>
         /// Static access to a world-scoped component of type <typeparamref name="T"/>. Use for global per-world singletons and caches.
         /// </summary>
@@ -576,6 +586,11 @@ namespace DCFApixels.DragonECS
         {
             return ref WorldComponentPool<T>.GetForWorld(worldID);
         }
+
+        /// <summary>Returns a read-only reference to the specified world's component, initializing it if necessary.</summary>
+        /// <inheritdoc cref="Get{T}(short)" path="/member/remarks"/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static ref readonly T Read<T>(short worldID) => ref Get<T>(worldID);
 
         /// <summary>
         /// Static check whether world-scoped component <typeparamref name="T"/> exists.
@@ -605,6 +620,11 @@ namespace DCFApixels.DragonECS
         {
             return ref WorldComponentPool<T>.GetForWorldUnchecked(worldID);
         }
+
+        /// <summary>Returns a read-only reference to an existing component in the specified world without runtime checks.</summary>
+        /// <inheritdoc cref="GetUnchecked{T}(short)" path="/member/remarks"/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static ref readonly T ReadUnchecked<T>(short worldID) => ref GetUnchecked<T>(worldID);
         #endregion
 
         #region Entity

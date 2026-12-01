@@ -114,6 +114,12 @@ namespace DCFApixels.DragonECS
         {
             return ref WorldComponentPool<T>.GetForWorld(worldID);
         }
+
+        /// <summary>Returns a read-only reference to world-scoped data, initializing it if necessary.</summary>
+        /// <inheritdoc cref="GetData{T}(short)" path="/member/remarks"/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static ref readonly T ReadData<T>(short worldID) => ref GetData<T>(worldID);
+
         /// <summary>
         /// Check whether a world-scoped data object of type T exists for the specified world id.
         /// </summary>
@@ -143,6 +149,11 @@ namespace DCFApixels.DragonECS
         {
             return ref WorldComponentPool<T>.GetForWorldUnchecked(worldID);
         }
+
+        /// <summary>Returns a read-only reference to existing world-scoped data without runtime checks.</summary>
+        /// <inheritdoc cref="GetDataUnchecked{T}(short)" path="/member/remarks"/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static ref readonly T ReadDataUnchecked<T>(short worldID) => ref GetDataUnchecked<T>(worldID);
 
         /// <summary>
         /// Destroy registered worlds except those with <see cref="PreserveOnStaticReset"/> set to true.

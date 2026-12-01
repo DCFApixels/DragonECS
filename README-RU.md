@@ -1248,7 +1248,11 @@ var _someDataB = _pipeline.Configs.Get<SomeDataB>();
 ``` c#
 // Получить компонент.
 ref WorldComponent component = ref _world.Get<WorldComponent>();
+
+// Или получить только для чтения.
+ref readonly WorldComponent readOnlyComponent = ref _world.Read<WorldComponent>();
 ```
+
 Реализация компонента-структуры:
 ``` c#
 public struct WorldComponent
