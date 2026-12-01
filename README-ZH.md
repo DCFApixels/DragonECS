@@ -521,6 +521,25 @@ _world.DelEntity(e);
 ```
 > **NOTICE:** 如果实例化的 `EcsWorld` 不再使用，需要调用 `EcsWorld.Destroy()` 来释放它，否则它将继续占用内存。
 
+<details>
+<summary>世界静态状态清理</summary>
+
+`EcsWorld.ResetStaticState()` 会销毁所有已注册的世界，但 `PreserveOnStaticReset` 为 `true` 的世界除外：
+
+``` c#
+var testWorld = new EcsWorld();
+testWorld.PreserveOnStaticReset = true;
+
+EcsWorld.ResetStaticState(aggressive: false); // 保留 testWorld 及其数据。
+EcsWorld.ResetStaticState(aggressive: true);  // 忽略此设置，也销毁 testWorld。
+```
+
+无参调用等同于 `aggressive: false`。此属性只影响静态清理；世界使用完毕后，请调用 `testWorld.Destroy()` 显式销毁。
+
+Unity 在进入或退出 Play Mode 时会自动以 `aggressive: false` 清理；要保留世界，请在 Enter Play Mode Settings 中禁用 **Reload Domain**。这样可以方便地在运行测试的同时使用 Play Mode。此属性无法在实际发生程序集或域重载时保留世界。
+
+</details>
+
 ### 世界配置
 为了初始化所需大小的世界并缩短预热时间，可以在构造函数中传递 EcsWorldConfig 的实例。
 

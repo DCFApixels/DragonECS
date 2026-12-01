@@ -573,6 +573,27 @@ _world.Destroy();
 ```
 > Миры изолированы друг от друга и могут обрабатываться в отдельных потоках. Но мультипоточная обработка одного мира поддерживается только при отсутствии добавления/удаления компонентов у сущностей.
 
+<details>
+<summary>Очистка статики миров</summary>
+
+`EcsWorld.ResetStaticState()` уничтожает зарегистрированные миры, кроме тех, у которых свойство `PreserveOnStaticReset` равно `true`:
+
+``` c#
+var testWorld = new EcsWorld();
+testWorld.PreserveOnStaticReset = true;
+
+EcsWorld.ResetStaticState(aggressive: false); // Сохраняет testWorld и его данные.
+EcsWorld.ResetStaticState(aggressive: true);  // Игнорирует PreserveOnStaticReset.
+```
+
+Вызов без аргументов равнозначен `aggressive: false`. Свойство действует только на очистку статики: по завершении работы уничтожьте сохранённый мир через `testWorld.Destroy()`.
+
+Unity автоматически использует неагрессивную очистку при смене Play Mode; для сохранения мира отключите **Reload Domain** в Enter Play Mode Settings. Это удобно для одновременного прогона тестов и работы в Play Mode. Свойство не сохраняет мир при перезагрузке сборок или домена.
+
+</details>
+
+### Конфигурация мира
+
 Для инициализации мира сразу необходимого размера и сокращения времени прогрева, в конструктор можно передать экземпляр `EcsWorldConfig`.
 
 ``` c#

@@ -139,6 +139,15 @@ namespace DCFApixels.DragonECS
         }
 
         /// <summary>
+        /// Keep this world alive during non-aggressive static-world cleanup. Defaults to false.
+        /// </summary>
+        /// <remarks>
+        /// Only affects <see cref="ResetStaticState(bool)"/> with aggressive set to false.
+        /// Does not prevent explicit <see cref="Destroy"/> or preserve objects across an assembly/domain reload.
+        /// </remarks>
+        public bool PreserveOnStaticReset { get; set; }
+
+        /// <summary>
         /// Monotonic version counter, incremented on structural changes such as entity creation, deletion, and component composition changes.
         /// </summary>
         public long Version

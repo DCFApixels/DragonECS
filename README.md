@@ -518,6 +518,25 @@ _world.DelEntity(e);
 ```
 > **NOTICE:** Call `EcsWorld.Destroy()` on the world instance when it is no longer needed to release resources. Otherwise it will remain in memory.
 
+<details>
+<summary>Static World Cleanup</summary>
+
+`EcsWorld.ResetStaticState()` destroys registered worlds except those with `PreserveOnStaticReset` set to `true`:
+
+``` c#
+var testWorld = new EcsWorld();
+testWorld.PreserveOnStaticReset = true;
+
+EcsWorld.ResetStaticState(aggressive: false); // Keeps testWorld and its data.
+EcsWorld.ResetStaticState(aggressive: true);  // Ignores PreserveOnStaticReset.
+```
+
+Calling without arguments is equivalent to `aggressive: false`. This property only affects static cleanup: destroy the preserved world with `testWorld.Destroy()` when its work is complete.
+
+Unity uses nonaggressive cleanup on Play Mode transitions; disable **Reload Domain** in Enter Play Mode Settings to keep the world across them. This is useful for running tests while working in Play Mode. This property cannot preserve a world across an assembly or domain reload.
+
+</details>
+
 ### World Configuration
 To initialize the world with a required size upfront and reduce warm-up time, pass an `EcsWorldConfig` instance to the constructor.
 

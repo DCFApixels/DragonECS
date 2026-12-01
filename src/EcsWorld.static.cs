@@ -26,6 +26,7 @@ namespace DCFApixels.DragonECS
         private static EcsWorld[] _worlds = Array.Empty<EcsWorld>();
         private static readonly IdDispenser _worldIdDispenser = new IdDispenser(4, 0, n => Array.Resize(ref _worlds, n));
         private static readonly object _worldLock = new object();
+        private static readonly HashSet<EcsWorld> _worldsBeingReset = new HashSet<EcsWorld>();
         // Accessed under _worldLock; deliberately survives ResetStaticState.
         private static int _lastWorldInstanceID;
 
@@ -144,25 +145,68 @@ namespace DCFApixels.DragonECS
         }
 
         /// <summary>
-        /// Reset global static state for all worlds. Destroys all non-null worlds and clears internal static tables.
+        /// Destroy registered worlds except those with <see cref="PreserveOnStaticReset"/> set to true.
         /// </summary>
         public static void ResetStaticState()
         {
-            var nullworld = _worlds[0];
-            for (int i = 1; i < _worlds.Length; i++)
-            {
-                var world = _worlds[i];
-                if (world == null) { continue; }
+            ResetStaticState(aggressive: false);
+        }
 
-                if (world.IsDestroyed == false)
+        /// <summary>
+        /// Destroy worlds, optionally ignoring their preservation flags and draining worlds created by callbacks.
+        /// </summary>
+        /// <param name="aggressive">If true, destroy protected worlds as well.</param>
+        /// <remarks>
+        /// Surviving worlds retain their IDs, entities, pools, queries and world components.
+        /// NullWorld is never destroyed. Non-aggressive cleanup only processes worlds registered when it begins.
+        /// Aggressive cleanup also destroys worlds created by callbacks; those callbacks must eventually stop creating worlds.
+        /// When no real worlds remain, the registry and ID allocator are cleared. Instance IDs are never reset.
+        /// Does not preserve objects across a runtime or Unity domain reload. Thread-safe for world registration;
+        /// callers must synchronize ongoing work in worlds being destroyed.
+        /// </remarks>
+        public static void ResetStaticState(bool aggressive)
+        {
+            lock (_worldLock)
+            {
+                bool destroyedAny;
+                do
                 {
-                    world.Destroy();
+                    destroyedAny = false;
+                    // Callbacks may create/destroy worlds or invoke another reset.
+                    // Snapshot references so recycled IDs cannot retarget an entry in this pass.
+                    var worlds = new EcsWorld[AllWorldsCount];
+                    for (int i = 0; i < worlds.Length; i++)
+                    {
+                        worlds[i] = _worlds[_worldIdDispenser.Used[i + 1]];
+                    }
+                    for (int i = 0; i < worlds.Length; i++)
+                    {
+                        var world = worlds[i];
+                        if (world == null || world.IsDestroyed) { continue; }
+                        if (!aggressive && world.PreserveOnStaticReset) { continue; }
+                        // Entity/component deletion callbacks run before IsDestroyed becomes true.
+                        // A nested static reset must not recursively destroy the same world.
+                        if (!_worldsBeingReset.Add(world)) { continue; }
+                        try
+                        {
+                            world.Destroy();
+                            destroyedAny = true;
+                        }
+                        finally { _worldsBeingReset.Remove(world); }
+                    }
                 }
-                world = null;
+                while (aggressive && destroyedAny && AllWorldsCount > 0);
+
+                // Destroy releases individual IDs. Retain the allocator while any worlds survive,
+                // otherwise a subsequent world could reuse the ID of a protected world.
+                if (AllWorldsCount == 0)
+                {
+                    var nullworld = _worlds[NULL_WORLD_ID];
+                    _worlds = new EcsWorld[_worldIdDispenser.Capacity];
+                    _worlds[NULL_WORLD_ID] = nullworld;
+                    _worldIdDispenser.ReleaseAll();
+                }
             }
-            _worlds = new EcsWorld[_worldIdDispenser.Capacity];
-            _worlds[0] = nullworld;
-            _worldIdDispenser.ReleaseAll();
         }
 
         #region WorldComponentPool
